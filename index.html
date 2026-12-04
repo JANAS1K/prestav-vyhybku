@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sk"><head><meta charset="UTF-8">
+<html lang="sk" id="hl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prestav výhybku</title>
 <style>
@@ -33,17 +33,17 @@ button:disabled{opacity:.45}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.5);opacity:1}100%{transform:scale(1.1);opacity:1}}
 .boom{animation:pop .5s ease-out;transform-box:fill-box;transform-origin:center}
 </style></head><body><div class="w">
-<div class="hd"><small>Mystery · Petržalka</small><b>🚋 Prestav výhybku</b><small>Starý most · Sad Janka Kráľa</small></div>
+<div class="hd" style="position:relative"><button id="lg" style="position:absolute;top:8px;right:8px;flex:none;padding:5px 11px;font-size:12px;background:var(--soft);color:#13202f">EN</button><small>Mystery · Petržalka</small><b id="ttl"></b><small>Starý most · Sad Janka Kráľa</small></div>
 <div class="rules">
-<div><i>1</i><span>Ťukni na výhybku a prestav ju vľavo alebo vpravo.</span></div>
-<div><i>2</i><span>Päť liniek ide po <b>krokoch</b>. Niektoré vyrážajú neskôr. Na zlatej zastávke na trati električka zdrží o krok navyše.</span></div>
-<div><i>3</i><span>Dve električky nesmú byť v rovnakom bode v rovnakom kroku.</span></div>
-<div><i>4</i><span>Každá linka musí zastaviť na nástupišti, kde je uvedená.</span></div></div>
+<div><i>1</i><span id="r1"></span></div>
+<div><i>2</i><span id="r2"></span></div>
+<div><i>3</i><span id="r3"></span></div>
+<div><i>4</i><span id="r4"></span></div></div>
 <div class="map"><svg id="s" viewBox="0 0 360 700" xmlns="http://www.w3.org/2000/svg"></svg></div>
-<div class="bar"><button id="nx">Krok ▶</button><button id="au">⏩ Auto</button><button id="rs">↺</button></div>
-<div class="bar" style="margin-top:0"><button id="hn" style="flex:1;background:var(--note);color:var(--txt)">💡 Nápoveda (2)</button></div>
+<div class="bar"><button id="nx"></button><button id="au">⏩ Auto</button><button id="rs">↺</button></div>
+<div class="bar" style="margin-top:0"><button id="hn" style="flex:1;background:var(--note);color:var(--txt)"></button></div>
 <div class="st"><span class="chip" id="tick">KROK 0</span><div id="msg">Nastav výhybky a stlač Krok.</div></div>
-<div class="tk" id="tk"><small>Cestovný lístok · Kód</small><b id="code"></b><small>Zadaj do overovača</small></div>
+<div class="tk" id="tk"><small id="tk1"></small><b id="code"></b><small id="tk2"></small></div>
 </div>
 <script>
 (function(){
@@ -62,8 +62,14 @@ function sim(){var P=T.map(function(t,i){var p=[['E'+i,t.d]],c=i,tk=t.d+1;
  Object.keys(occ).forEach(function(q){if(occ[q].length>1){var c=+q.split('@')[1];if(!co||c<co.t)co={t:c,n:q.split('@')[0],who:occ[q]}}});
  return{P:P,co:co,end:co?co.t:end}}
 //ENDCORE
-var NM=['Chorvátske rameno','Gessayova','Zrkadlový háj','Stred','Veľký Draždiak'];
-var lk={},hints=2,SOL=null,k=0,busy=false,auto=false,dead=false,R,tr=[],NS='http://www.w3.org/2000/svg';
+var LG=/^(sk|cs)/i.test(navigator.language||'sk')?'sk':'en';
+var D={sk:{ttl:'🚋 Prestav výhybku',r1:'Ťukni na výhybku a prestav ju vľavo alebo vpravo.',r2:'Päť liniek ide po <b>krokoch</b>. Niektoré vyrážajú neskôr. Na zlatej zastávke na trati električka zdrží o krok navyše.',r3:'Dve električky nesmú byť v rovnakom bode v rovnakom kroku.',r4:'Každá linka musí zastaviť na nástupišti, kde je uvedená.',tk1:'Cestovný lístok · Kód',tk2:'Zadaj do overovača',nx:'Krok ▶',au:'⏩ Auto',st:'⏸ Stop',hn:'💡 Nápoveda',step:'KROK',m0:'Nastav výhybky a stlač Krok.',mm:'Električky sa pohli…',mc:'Zrážka! Linky {x} sa stretli. Prestav výhybky a skús znova.',mb:'Bez zrážky, ale linka {x} stojí na nesprávnom nástupišti. Prestav výhybky.',ok:'Všetko sedí! Päť liniek došlo bez zrážky.',mn:'Pozri, kde stoja. Pokračuj ďalším krokom.',mh:'Nápoveda: jedna výhybka je správne nastavená a zamknutá (zelený krúžok).',and:' a ',lg:'EN'},
+en:{ttl:'🚋 Set the Switch',r1:'Tap a switch to flip it left or right.',r2:'Five lines move in <b>steps</b>. Some start later. At a golden stop on the track a tram waits one extra step.',r3:'Two trams must never be on the same spot in the same step.',r4:'Each line must stop at a platform where it is listed.',tk1:'Tram ticket · Code',tk2:'Enter it into the checker',nx:'Step ▶',au:'⏩ Auto',st:'⏸ Stop',hn:'💡 Hint',step:'STEP',m0:'Set the switches and press Step.',mm:'The trams are moving…',mc:'Crash! Lines {x} collided. Change the switches and try again.',mb:'No crash, but line {x} ended at the wrong platform. Change the switches.',ok:'All set! Five lines arrived without a collision.',mn:'See where they stand. Take the next step.',mh:'Hint: one switch is set correctly and locked (green ring).',and:' and ',lg:'SK'}};
+function t(k){return D[LG][k]}
+function applyLang(){document.getElementById('hl').lang=LG;['ttl','r1','r2','r3','r4','tk1','tk2'].forEach(function(i){document.getElementById(i).innerHTML=t(i)});
+ document.getElementById('nx').textContent=t('nx');document.getElementById('lg').textContent=t('lg');document.title=LG==='sk'?'Prestav výhybku':'Set the Switch'}
+var NM=['Gessayova','Zrkadlový háj','Pajštúnska','Veľký Draždiak','Lúčanka'];
+var lk={},hints=1,SOL=null,k=0,busy=false,auto=false,dead=false,R,tr=[],NS='http://www.w3.org/2000/svg';
 var s=document.getElementById('s');
 function el(t,a,p){var e=document.createElementNS(NS,t);for(var q in a)e.setAttribute(q,a[q]);(p||s).appendChild(e);return e}
 function $(i){return document.getElementById(i)}
@@ -121,21 +127,21 @@ function put(o,p,a){if(a!==null)o.a=a;o.g.setAttribute('transform','translate('+
 function ang(a,b){return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}
 function step(){if(busy||dead||k>=R.end)return;busy=true;var from=[],to=[],c0=k;k++;
  T.forEach(function(t,i){from.push(lc(at(i,c0)));to.push(lc(at(i,k)))});
- $('tick').textContent='KROK '+k;$('msg').textContent='Električky sa pohli…';
+ $('tick').textContent=t('step')+' '+k;$('msg').textContent=t('mm');
  var t0=performance.now(),D=650;
  (function f(now){var u=Math.min(1,(now-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
   tr.forEach(function(o,i){var a=from[i],b=to[i];put(o,[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e],(a[0]!==b[0]||a[1]!==b[1])?ang(a,b):o.a)});
   if(u<1)requestAnimationFrame(f);else done()})(t0)}
 function done(){busy=false;
  if(R.co&&k===R.co.t){dead=true;auto=false;var c=lc(R.co.n);el('text',{x:c[0],y:c[1]+10,'text-anchor':'middle','font-size':34,'class':'boom'}).textContent='💥';
-  $('msg').textContent='Zrážka! Linky '+R.co.who.map(function(i){return T[i].l}).join(' a ')+' sa stretli. Prestav výhybky a skús znova.';ui();return}
+  $('msg').textContent=t('mc').replace('{x}',R.co.who.map(function(i){return T[i].l}).join(t('and')));ui();return}
  if(k===R.end){var bad=[];T.forEach(function(t,i){var p=R.P[i];if(t.ok.indexOf(+p[p.length-1][0][1])<0)bad.push(t.l)});auto=false;dead=true;
-  if(bad.length){$('msg').textContent='Bez zrážky, ale linka '+bad.join(', ')+' stojí na nesprávnom nástupišti. Prestav výhybky.';ui();return}
+  if(bad.length){$('msg').textContent=t('mb').replace('{x}',bad.join(', '));ui();return}
   var code='';T.forEach(function(t,i){var p=R.P[i],l=p[p.length-1];code+=(+l[0][1]+1)});
-  $('msg').textContent='Všetko sedí! Päť liniek došlo bez zrážky.';$('code').textContent=code;$('tk').style.display='block';ui();return}
- $('msg').textContent='Pozri, kde stoja. Pokračuj ďalším krokom.';ui();if(auto)setTimeout(step,250)}
-function ui(){$('nx').disabled=dead||k>=R.end;$('au').textContent=auto?'⏸ Stop':'⏩ Auto'}
-function reset(){k=0;busy=false;auto=false;dead=false;R=sim();$('tk').style.display='none';$('tick').textContent='KROK 0';$('msg').textContent='Nastav výhybky a stlač Krok.';build();ui()}
+  $('msg').textContent=t('ok');$('code').textContent=code;$('tk').style.display='block';ui();return}
+ $('msg').textContent=t('mn');ui();if(auto)setTimeout(step,250)}
+function ui(){$('nx').disabled=dead||k>=R.end;$('au').textContent=auto?t('st'):t('au');$('hn').textContent=t('hn')+' ('+hints+')'}
+function reset(){k=0;busy=false;auto=false;dead=false;R=sim();$('tk').style.display='none';$('tick').textContent=t('step')+' 0';$('msg').textContent=t('m0');build();ui()}
 function getSol(){if(SOL)return SOL;var keys=Object.keys(st),save=JSON.stringify(st),r,sol=null;
  for(var m=0;m<32768&&!sol;m++){keys.forEach(function(q,i){st[q]=(m>>i)&1});r=sim();if(r.co)continue;
   if(T.some(function(t,i){var p=r.P[i];return t.ok.indexOf(+p[p.length-1][0][1])<0}))continue;
@@ -145,11 +151,12 @@ function getSol(){if(SOL)return SOL;var keys=Object.keys(st),save=JSON.stringify
 function hint(){if(busy||hints<=0)return;var S=getSol(),cand=[];
  [2,1,3].forEach(function(l){S.u.forEach(function(u){if(+u[0]===l&&!lk[u])cand.push(u)})});if(!cand.length)return;
  var u=cand[0];st[u]=S.s[u];lk[u]=1;hints--;reset();
- $('hn').textContent='💡 Nápoveda ('+hints+')';$('hn').disabled=hints<=0;
- $('msg').textContent='Nápoveda: jedna výhybka je správne nastavená a zamknutá (zelený krúžok).'}
+ $('hn').disabled=hints<=0;
+ $('msg').textContent=t('mh')}
 $('hn').onclick=hint;
 $('nx').onclick=step;$('rs').onclick=function(){if(!busy)reset()};
 $('au').onclick=function(){if(dead)return;auto=!auto;ui();if(auto)step()};
-reset();
+$('lg').onclick=function(){LG=LG==='sk'?'en':'sk';applyLang();reset()};
+applyLang();reset();
 })();
 </script></body></html>
